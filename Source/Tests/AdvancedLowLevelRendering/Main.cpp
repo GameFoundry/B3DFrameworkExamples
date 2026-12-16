@@ -31,13 +31,12 @@ namespace b3d
 {
 	constexpr u32 kWindowWidth = 1280;
 	constexpr u32 kWindowHeight = 720;
-	float gFrameTimeSeconds = 0.0f;
 
 	namespace render
 	{
 		void Setup(const TShared<RenderWindow>& renderWindow, const TShared<Shader>& graphicsShader,
 			const TShared<Shader>& computeShader, const TShared<Shader>& pushConstantShader, const TShared<Shader>& pushConstantComputeShader);
-		void Render();
+		void Render(float elapsedSeconds);
 		void Shutdown();
 	}
 
@@ -85,7 +84,7 @@ namespace b3d
 
 		void PreUpdate() override
 		{
-			GetRenderThread().PostCommand(&render::Render);
+			GetRenderThread().PostCommand([elapsedSeconds = GetTime().GetLastFrameTime()] { render::Render(elapsedSeconds); });
 			Application::PreUpdate();
 		}
 
@@ -136,7 +135,7 @@ namespace b3d::render
 
 	void WriteBoxVertices(const AABox& box, u8* positions, u8* uvs, u32 stride);
 	void WriteBoxIndices(u32* indices);
-	Matrix4 CreateWorldViewProjectionMatrix();
+	Matrix4 CreateWorldViewProjectionMatrix(float elapsedSeconds);
 
 	void Setup(const TShared<RenderWindow>& renderWindow, const TShared<Shader>& graphicsShader, const TShared<Shader>& computeShader, const TShared<Shader>& pushConstantShader, const TShared<Shader>& pushConstantComputeShader)
 	{
@@ -449,13 +448,13 @@ namespace b3d::render
 		gDepthInformation.Usage = TextureUsageFlag::DepthStencil;
 	}
 
-	void Render()
+	void Render(float elapsedSeconds)
 	{
 		const TShared<GpuDevice>& gpuDevice = GetApplication().GetPrimaryGpuDevice();
 		GpuWorkContext& gpuContext = GetRenderer()->GetGpuContext();
 
 		// Per-frame transform data retained from the original LowLevelRendering example.
-		const UniformBlock uniformBlock{ CreateWorldViewProjectionMatrix() };
+		const UniformBlock uniformBlock{ CreateWorldViewProjectionMatrix(elapsedSeconds) };
 		const TShared<GpuBuffer> uniformBuffer = gpuDevice->CreateGpuBuffer(GpuBufferCreateInformation::CreateUniform(sizeof(UniformBlock)));
 		{
 			GpuBufferMappedScope mappedBuffer = uniformBuffer->Map(GpuMapOption::Write);
@@ -595,7 +594,7 @@ namespace b3d::render
 		}
 	}
 
-	Matrix4 CreateWorldViewProjectionMatrix()
+	Matrix4 CreateWorldViewProjectionMatrix(float elapsedSeconds)
 	{
 		Matrix4 projection = Matrix4::ProjectionPerspective(Degree(75.0f), 16.0f / 9.0f, 0.05f, 1000.0f);
 		if(const TShared<GpuDevice> gpuDevice = GetApplication().GetPrimaryGpuDevice())
@@ -606,8 +605,7 @@ namespace b3d::render
 		cameraRotation.LookRotation(-Vector3::Normalize(cameraPosition));
 		const Matrix4 view = Matrix4::View(cameraPosition, cameraRotation);
 
-		gFrameTimeSeconds += GetTime().GetFrameDelta();
-		const Quaternion rotation(Vector3::kUnitY, Degree(gFrameTimeSeconds * 90.0f));
+		const Quaternion rotation(Vector3::kUnitY, Degree(elapsedSeconds * 90.0f));
 		const Matrix4 world = Matrix4::TRS(Vector3::kZero, rotation, Vector3::kOne);
 		return (projection * view * world).Transpose();
 	}

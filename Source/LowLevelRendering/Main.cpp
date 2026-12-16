@@ -48,7 +48,6 @@ namespace b3d
 {
 	u32 kWindowWidth = 1280;
 	u32 kWindowHeight = 720;
-	float FrameTimeSeconds = 0.0f;
 
 	// Declare the methods we'll use to do work on the render thread. Normally methods and objects usable on the render thread
 	// will be in the "render" namespace. This is not always true, especially for thread-safe objects, but it is almost always true if
@@ -56,7 +55,7 @@ namespace b3d
 	namespace render
 	{
 		void Setup(const TShared<RenderWindow>& renderWindow, const TShared<Shader>& boxShader);
-		void Render();
+		void Render(float elapsedSeconds);
 		void Shutdown();
 	} // namespace render
 
@@ -112,7 +111,7 @@ namespace b3d
 		void PreUpdate() override
 		{
 			// Queue the method for execution on the render thread
-			GetRenderThread().PostCommand(&render::Render);
+			GetRenderThread().PostCommand([elapsedSeconds = GetTime().GetLastFrameTime()] { render::Render(elapsedSeconds); });
 
 			// Call the default version of this method to handle normal functionality
 			Application::PreUpdate();
@@ -154,7 +153,7 @@ namespace b3d
 		// Declarations for some helper methods we'll use during setup
 		void WriteBoxVertices(const AABox& box, u8* positions, u8* uvs, u32 stride);
 		void WriteBoxIndices(u32* indices);
-		Matrix4 CreateWorldViewProjectionMatrix();
+		Matrix4 CreateWorldViewProjectionMatrix(float elapsedSeconds);
 
 		// Fields where we'll store the resources required during calls to render(). These are initialized in setup()
 		// and cleaned up in shutDown()
@@ -278,7 +277,7 @@ namespace b3d
 		}
 
 		// Render the box, called every frame
-		void Render()
+		void Render(float elapsedSeconds)
 		{
 			const TShared<GpuDevice>& gpuDevice = GetApplication().GetPrimaryGpuDevice();
 
@@ -288,7 +287,7 @@ namespace b3d
 
 			// Fill out the uniform block variables
 			UniformBlock uniformBlock;
-			uniformBlock.GMatWvp = CreateWorldViewProjectionMatrix();
+			uniformBlock.GMatWvp = CreateWorldViewProjectionMatrix(elapsedSeconds);
 			uniformBlock.GTint = Color(1.0f, 1.0f, 1.0f, 0.5f);
 
 			// Create a uniform block buffer for holding the uniform variables
@@ -435,7 +434,7 @@ namespace b3d
 			}
 		}
 
-		Matrix4 CreateWorldViewProjectionMatrix()
+		Matrix4 CreateWorldViewProjectionMatrix(float elapsedSeconds)
 		{
 			Matrix4 proj = Matrix4::ProjectionPerspective(Degree(75.0f), 16.0f / 9.0f, 0.05f, 1000.0f);
 			if(const TShared<GpuDevice> gpuDevice = GetApplication().GetPrimaryGpuDevice())
@@ -449,9 +448,7 @@ namespace b3d
 
 			Matrix4 view = Matrix4::View(cameraPos, cameraRot);
 
-			FrameTimeSeconds += GetTime().GetFrameDelta();
-
-			Quaternion rotation(Vector3::kUnitY, Degree(FrameTimeSeconds * 90.0f));
+			Quaternion rotation(Vector3::kUnitY, Degree(elapsedSeconds * 90.0f));
 			Matrix4 world = Matrix4::TRS(Vector3::kZero, rotation, Vector3::kOne);
 
 			Matrix4 viewProj = proj * view * world;

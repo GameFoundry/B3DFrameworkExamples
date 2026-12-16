@@ -50,7 +50,7 @@ namespace b3d
 		/** Triggered once per frame. */
 		void Update() override
 		{
-			const float time = GetTime().GetRealTimeInSeconds();
+			const float time = GetTime().GetLastFrameTime();
 
 			const float x = cos(time);
 			const float z = sin(time);
