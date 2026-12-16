@@ -255,7 +255,16 @@ namespace b3d
 				// Save all sub-resources into a single package for later use, so we don't have to import on the next run.
 				const TShared<Package> package = Package::Create(assetFolderAndName.Name);
 				for(const SubResource& entry : skeletalMesh->Entries)
+				{
 					package->AddResource(Path::Combine(assetFolderAndName.Name + "/", entry.Name), entry.Value);
+
+					// A package saves a mesh without its vertices, which are stored as streaming data
+					if(IStreamable* const streamable = entry.Value->AsInterface<IStreamable>())
+					{
+						StreamingData::AddToPackages(*package, entry.Value.GetId(), streamable->CreateStreamingData({}), *package,
+							Path(assetFolderAndName.Name + ".StreamingData/" + entry.Name));
+					}
+				}
 
 				PackageManagerSavePackageOptions saveOptions;
 				saveOptions.VirtualPathPrefix = Path::Combine(kVirtualPathPrefix, assetFolderAndName.Folder);
