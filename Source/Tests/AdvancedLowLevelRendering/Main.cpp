@@ -428,7 +428,7 @@ namespace b3d::render
 		pixelData->SetColorAt(Color::kBlack, 1, 0);
 		pixelData->SetColorAt(Color::kWhite, 1, 1);
 		pixelData->SetColorAt(Color::kBlack, 0, 1);
-		gSurfaceTexture = gpuDevice->CreateTexture(pixelData);
+		gSurfaceTexture = Texture::Create(*pixelData);
 
 		SamplerStateCreateInformation samplerCreateInformation;
 		samplerCreateInformation.MinFilter = FO_POINT;

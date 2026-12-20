@@ -253,7 +253,7 @@ namespace b3d
 			pixelData->SetColorAt(Color::kWhite, 1, 1);
 			pixelData->SetColorAt(Color::kBlack, 0, 1);
 
-			gSurfaceTex = gpuDevice->CreateTexture(pixelData);
+			gSurfaceTex = Texture::Create(*pixelData);
 
 			// Create a sampler state for the texture above
 			SamplerStateCreateInformation samplerStateCreateInformation;

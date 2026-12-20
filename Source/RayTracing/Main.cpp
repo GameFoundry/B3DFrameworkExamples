@@ -497,7 +497,7 @@ namespace b3d
 			{
 				TShared<PixelData> pixelData = PixelData::Create(1, 1, 1, PF_RGBA8);
 				pixelData->SetColorAt(Color::kWhite, 0, 0);
-				gAlbedoTexture = gpuDevice->CreateTexture(pixelData);
+				gAlbedoTexture = Texture::Create(*pixelData);
 			}
 
 			gAlbedoSampler = gpuDevice->FindOrCreateSamplerState(SamplerStateCreateInformation());
