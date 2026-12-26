@@ -12,7 +12,6 @@
 #include "Components/B3DAudioListener.h"
 #include "GpuBackend/B3DRenderWindow.h"
 #include "Scene/B3DSceneObject.h"
-#include "Importer/B3DImporter.h"
 #include "Utility/B3DTime.h"
 #include "Input/B3DInput.h"
 #include "GUI/B3DGUIWidget.h"
@@ -59,20 +58,14 @@ namespace b3d
 		}
 	};
 
-	/** Import audio clips and set up the audio sources and listeners. */
+	/** Load audio clips and set up the audio sources and listeners. */
 	void SetUpScene()
 	{
 		/************************************************************************/
 		/* 									ASSETS	                     		*/
 		/************************************************************************/
 
-		// First import any audio clips we plan on using
-
-		// Set up paths to the audio file resources
-		const Path exampleDataPath = ExampleFramework::GetDataPath();
-		const Path musicClipPath = exampleDataPath + "Audio/BrokeForFree-NightOwl.ogg";
-		const Path environmentClipPath = exampleDataPath + "Audio/FilteredPianoAmbient.ogg";
-		const Path cueClipPath = exampleDataPath + "Audio/GunShot.wav";
+		// First import any audio clips we plan on using. Imported clips are saved, and only loaded the next time the example runs.
 
 		// Import the music audio clip. Compress the imported data to Vorbis format to save space, at the cost of decoding
 		// performance. Also since it's a longer audio clip, use streaming to avoid loading the entire clip into memory,
@@ -82,7 +75,7 @@ namespace b3d
 		musicImportOptions->ReadMode = AudioReadMode::Stream;
 		musicImportOptions->Is3D = false;
 
-		HAudioClip musicClip = GetImporter().Import<AudioClip>(musicClipPath, musicImportOptions);
+		HAudioClip musicClip = ExampleFramework::LoadAudioClip("BrokeForFree-NightOwl.ogg", musicImportOptions);
 
 		// Import a loopable environment ambient sound. Compress the imported data to Vorbis format to save space, at the
 		// cost of decoding performance. Same as the music clip, this is also a longer clip, but instead of streaming we
@@ -93,14 +86,14 @@ namespace b3d
 		environmentImportOptions->ReadMode = AudioReadMode::LoadCompressed;
 		environmentImportOptions->Is3D = true;
 
-		HAudioClip environmentClip = GetImporter().Import<AudioClip>(environmentClipPath, environmentImportOptions);
+		HAudioClip environmentClip = ExampleFramework::LoadAudioClip("FilteredPianoAmbient.ogg", environmentImportOptions);
 
 		// Import a short audio cue. Use the uncompressed PCM audio format for fast playback, at the cost of memory.
 		TShared<AudioClipImportOptions> cueImportOptions = AudioClipImportOptions::Create();
 		cueImportOptions->Format = AudioFormat::PCM;
 		cueImportOptions->Is3D = true;
 
-		HAudioClip cueClip = GetImporter().Import<AudioClip>(cueClipPath, cueImportOptions);
+		HAudioClip cueClip = ExampleFramework::LoadAudioClip("GunShot.wav", cueImportOptions);
 
 		/************************************************************************/
 		/* 									CAMERA	                     		*/
@@ -165,16 +158,19 @@ namespace b3d
 			switch(event.ButtonCode)
 			{
 			case ButtonCode::Key1:
-				// Start or resume playing music, if not already playing. Stop the ambient sound playback.
+			case ButtonCode::GamepadA:
+				// Resume playing music, or start from the beginning if already playing. Stop the ambient sound playback.
 				environmentSource->Stop();
 				musicSource->Play();
 				break;
 			case ButtonCode::Key2:
-				// Start playing ambient sound, if not already playing. Pause music playback.
+			case ButtonCode::GamepadB:
+				// Start playing ambient sound from the beginning. Pause music playback.
 				musicSource->Pause();
 				environmentSource->Play();
 				break;
 			case ButtonCode::MouseLeft:
+			case ButtonCode::GamepadX:
 				// Play a one-shot sound at origin. We don't use an AudioSource component because it's a short sound cue
 				// that we don't require additional control over.
 				GetAudio().Play(cueClip, Vector3::kZero);
@@ -200,9 +196,9 @@ namespace b3d
 		GUILayoutY* vertLayout = GUILayoutY::Create();
 
 		// Create the GUI labels displaying the available input commands
-		HString musicString("Press 1 to play music");
-		HString environmentString("Press 2 to play 3D ambient sound");
-		HString cueString("Press left mouse button to play a gun shot sound");
+		HString musicString("Press 1 (or A on gamepad) to play music");
+		HString environmentString("Press 2 (or B on gamepad) to play 3D ambient sound");
+		HString cueString("Press left mouse button (or X on gamepad) to play a gun shot sound");
 
 		vertLayout->AddNewElement<GUILabel>(musicString);
 		vertLayout->AddNewElement<GUILabel>(environmentString);
@@ -221,6 +217,9 @@ int B3DMain()
 	// Initializes the application and creates a window with the specified properties
 	VideoMode videoMode(kWindowWidth, kWindowHeight);
 	Application::StartUp(videoMode, "Example", false);
+
+	// Loads packages with resources that were processed by previous runs of the examples
+	ExampleFramework::LoadPackages();
 
 	// Custom example code goes here
 	SetUpScene();

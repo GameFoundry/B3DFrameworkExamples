@@ -5,6 +5,8 @@
 #include "Resources/B3DResources.h"
 #include "Resources/B3DPackage.h"
 #include "Resources/B3DPackageManager.h"
+#include "Audio/B3DAudioClip.h"
+#include "Audio/B3DAudioClipImportOptions.h"
 #include "Mesh/B3DMesh.h"
 #include "Importer/B3DImporter.h"
 #include "Importer/B3DMeshImportOptions.h"
@@ -434,6 +436,35 @@ namespace b3d
 				GetResources().SaveAsSinglePackage(font, Path::Combine(GetDataPath(), assetFolderAndName.Folder), assetFolderAndName.Name, resourceSaveOptions);
 				return font;
 			}
+		}
+
+		/**
+		 * Loads an audio clip from the example data Audio folder, by file name (e.g. "MySound.wav"). If the clip doesn't exist, it will be
+		 * imported from the source file using the provided options, and then saved so it can be loaded on the next call to this method.
+		 */
+		static HAudioClip LoadAudioClip(const String& fileName, const TShared<AudioClipImportOptions>& importOptions)
+		{
+			const Path folder("Audio/");
+			const Path virtualAssetPath = Path::Combine(kVirtualPathPrefix, folder, fileName);
+
+			// Attempt to load the previously processed asset
+			if(GetResources().Exists(virtualAssetPath))
+				return GetResources().Load<AudioClip>(virtualAssetPath, ResourceLoadOptions(false));
+
+			// Audio file wasn't processed yet, import from the source file
+			const HAudioClip audioClip = GetImporter().Import<AudioClip>(Path::Combine(GetDataPath(), folder, fileName), importOptions);
+			if(audioClip == nullptr)
+			{
+				B3D_LOG(Error, LogUncategorized, "Audio clip '{0}' has no package and cannot be imported. Run the example on a platform with importers first.", fileName);
+				return audioClip;
+			}
+
+			// Save for later use, so we don't have to import on the next run.
+			ResourceSaveOptions resourceSaveOptions;
+			resourceSaveOptions.VirtualPathPrefix = Path::Combine(kVirtualPathPrefix, folder);
+
+			GetResources().SaveAsSinglePackage(audioClip, Path::Combine(GetDataPath(), folder), fileName, resourceSaveOptions);
+			return audioClip;
 		}
 
 		/**
