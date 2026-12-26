@@ -200,9 +200,9 @@ namespace b3d
 		GUILayoutY* vertLayout = GUILayoutY::Create();
 
 		// Create the GUI labels displaying the available input commands
-		HString musicString(u8"Press 1 to play music");
-		HString environmentString(u8"Press 2 to play 3D ambient sound");
-		HString cueString(u8"Press left mouse button to play a gun shot sound");
+		HString musicString("Press 1 to play music");
+		HString environmentString("Press 2 to play 3D ambient sound");
+		HString cueString("Press left mouse button to play a gun shot sound");
 
 		vertLayout->AddNewElement<GUILabel>(musicString);
 		vertLayout->AddNewElement<GUILabel>(environmentString);

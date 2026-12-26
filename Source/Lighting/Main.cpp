@@ -343,13 +343,13 @@ namespace b3d
 		GUILayoutY* vertLayout = GUILayoutY::Create();
 
 		// Create the GUI labels displaying the lighting setup
-		HString titleString(u8"Non-Directional Lighting Demo");
-		HString redLightString(u8"Red radial light (north) - unshadowed");
-		HString blueLightString(u8"Blue radial light (south) - shadowed");
-		HString greenLightString(u8"Green spot light (east) - unshadowed");
-		HString yellowLightString(u8"Yellow spot light (west) - shadowed");
-		HString controlsString(u8"Use WASD to move, mouse to look around");
-		HString quitString(u8"Press Escape to quit");
+		HString titleString("Non-Directional Lighting Demo");
+		HString redLightString("Red radial light (north) - unshadowed");
+		HString blueLightString("Blue radial light (south) - shadowed");
+		HString greenLightString("Green spot light (east) - unshadowed");
+		HString yellowLightString("Yellow spot light (west) - shadowed");
+		HString controlsString("Use WASD to move, mouse to look around");
+		HString quitString("Press Escape to quit");
 
 		vertLayout->AddNewElement<GUILabel>(titleString);
 		vertLayout->AddNewElement<GUILabel>(redLightString);

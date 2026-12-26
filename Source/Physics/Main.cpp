@@ -296,8 +296,8 @@ namespace b3d
 		GUILayoutY* vertLayout = GUILayoutY::Create();
 
 		// Create the GUI labels displaying the available input commands
-		HString shootString(u8"Press left mouse button to shoot");
-		HString quitString(u8"Press the Escape key to quit");
+		HString shootString("Press left mouse button to shoot");
+		HString quitString("Press the Escape key to quit");
 
 		vertLayout->AddNewElement<GUILabel>(shootString);
 		vertLayout->AddNewElement<GUILabel>(quitString);
