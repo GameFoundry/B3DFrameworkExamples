@@ -38,6 +38,9 @@ B3DCheckAndUpdateAssetPackage(ExampleData)
 # Ensures example shaders are cooked into the prebuilt shader store
 set_property(GLOBAL APPEND PROPERTY B3D_SHADER_COOK_INPUT_FOLDERS "${PROJECT_SOURCE_DIR}/Data/Shaders")
 
+# These don't compile until the CustomMaterials example is updated
+set_property(GLOBAL APPEND PROPERTY B3D_SHADER_COOK_EXCLUDED_FOLDERS "${PROJECT_SOURCE_DIR}/Data/Shaders/CustomMaterials")
+
 # Sub-directories
 foreach(exampleSubdirectory ${EXAMPLE_SUBDIRECTORIES})
 	add_subdirectory(${exampleSubdirectory})

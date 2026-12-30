@@ -375,7 +375,7 @@ namespace b3d
 		 */
 		static HShader LoadShader(ExampleShader type)
 		{
-			// Map from the enum to the actual file path. Note these are on purpose in a sub-folder, so they are not picked up by the shader cook tool (they do not currently compile as the CustomMaterials example is deprecated).
+			// Map from the enum to the actual file path. The shader cook tool skips this folder (see CMakeLists.txt), as the shaders do not currently compile because the CustomMaterials example is deprecated.
 			static AssetFolderAndName assetPaths[] = {
 				AssetFolderAndName("Shaders/CustomMaterials/", "CustomVertex.bsl"),
 				AssetFolderAndName("Shaders/CustomMaterials/", "CustomDeferredSurface.bsl"),
