@@ -130,6 +130,9 @@ namespace b3d
 		// Like before, we create a new scene object at (0, 0, 0).
 		HSceneObject sceneCameraSO = SceneObject::Create("SceneCamera");
 
+		// By default scene objects are static. Our camera moves, so we need to allow that.
+		sceneCameraSO->SetMobility(ObjectMobility::Movable);
+
 		// Get the primary render window we need for creating the camera.
 		TShared<RenderWindow> window = GetApplication().GetPrimaryWindow();
 

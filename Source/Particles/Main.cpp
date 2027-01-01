@@ -198,6 +198,7 @@ namespace b3d
 
 		// Add physics geometry and components for character movement and physics interaction
 		HSceneObject characterSO = SceneObject::Create("Character");
+		characterSO->SetMobility(ObjectMobility::Movable);
 		characterSO->SetPosition(Vector3(0.0f, 1.0f, 5.0f));
 
 		// Add a character controller, representing the physical geometry of the character
@@ -218,6 +219,9 @@ namespace b3d
 
 		// Like before, we create a new scene object at (0, 0, 0).
 		HSceneObject sceneCameraSO = SceneObject::Create("SceneCamera");
+
+		// By default scene objects are static. Our camera moves, so we need to allow that.
+		sceneCameraSO->SetMobility(ObjectMobility::Movable);
 
 		// Get the primary render window we need for creating the camera.
 		TShared<RenderWindow> window = GetApplication().GetPrimaryWindow();
@@ -521,6 +525,7 @@ namespace b3d
 		// Set up an orbiting light
 		//// Create the scene object, position and scale it
 		HSceneObject lightSO = SceneObject::Create("Radial light");
+		lightSO->SetMobility(ObjectMobility::Movable);
 		lightSO->SetPosition(pos - Vector3(0.0f, 0.8f, 0.0f));
 		lightSO->SetScale(Vector3::kOne * 0.02f);
 

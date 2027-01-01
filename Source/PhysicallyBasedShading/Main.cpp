@@ -82,6 +82,7 @@ namespace b3d
 
 		// Create new scene object at (0, 0, 0)
 		HSceneObject pistolSO = SceneObject::Create("Pistol");
+		pistolSO->SetMobility(ObjectMobility::Movable); // So the user can rotate it
 
 		// Attach the Renderable component and hook up the mesh we loaded, and the material we created.
 		HRenderable renderable = pistolSO->AddComponent<Renderable>();
@@ -111,6 +112,9 @@ namespace b3d
 
 		// Like before, we create a new scene object at (0, 0, 0).
 		HSceneObject sceneCameraSO = SceneObject::Create("SceneCamera");
+
+		// By default scene objects are static. Our camera moves, so we need to allow that.
+		sceneCameraSO->SetMobility(ObjectMobility::Movable);
 
 		// Get the primary render window we need for creating the camera.
 		TShared<RenderWindow> window = GetApplication().GetPrimaryWindow();

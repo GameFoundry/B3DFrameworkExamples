@@ -137,6 +137,7 @@ namespace b3d
 		// Add an audio source for playing back an environment sound. This sound is played back on a scene object that
 		// orbits the viewer.
 		HSceneObject environmentSourceSO = SceneObject::Create("Environment");
+		environmentSourceSO->SetMobility(ObjectMobility::Movable);
 		HAudioSource environmentSource = environmentSourceSO->AddComponent<AudioSource>();
 
 		// Assign the clip we want to use for the audio source

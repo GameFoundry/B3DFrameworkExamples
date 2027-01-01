@@ -116,6 +116,9 @@ namespace b3d
 				// Create a scene object and a renderable
 				entry = SceneObject::Create("Box");
 
+				// Physics can only move scene objects that are movable, by default they are static
+				entry->SetMobility(ObjectMobility::Movable);
+
 				HRenderable boxRenderable = entry->AddComponent<Renderable>();
 				boxRenderable->SetMesh(boxMesh);
 				boxRenderable->SetMaterial(boxMaterial);
@@ -163,6 +166,7 @@ namespace b3d
 
 		// Add physics geometry and components for character movement and physics interaction
 		HSceneObject characterSO = SceneObject::Create("Character");
+		characterSO->SetMobility(ObjectMobility::Movable);
 		characterSO->SetPosition(Vector3(0.0f, 1.0f, 5.0f));
 
 		// Add a character controller, representing the physical geometry of the character
@@ -183,6 +187,9 @@ namespace b3d
 
 		// Like before, we create a new scene object at (0, 0, 0).
 		HSceneObject sceneCameraSO = SceneObject::Create("SceneCamera");
+
+		// By default scene objects are static. Our camera moves, so we need to allow that.
+		sceneCameraSO->SetMobility(ObjectMobility::Movable);
 
 		// Get the primary render window we need for creating the camera.
 		TShared<RenderWindow> window = GetApplication().GetPrimaryWindow();
@@ -245,6 +252,7 @@ namespace b3d
 			{
 				// Create the scene object and renderable geometry of the sphere
 				HSceneObject sphereSO = SceneObject::Create("Sphere");
+				sphereSO->SetMobility(ObjectMobility::Movable);
 
 				HRenderable sphereRenderable = sphereSO->AddComponent<Renderable>();
 				sphereRenderable->SetMesh(sphereMesh);
